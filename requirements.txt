@@ -1,0 +1,35 @@
+# Core deep learning
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Object detection
+ultralytics>=8.1.0
+
+# Hand detection
+mediapipe>=0.10.9
+
+# 3D processing
+open3d>=0.18.0
+trimesh>=4.0.0
+
+# Computer vision
+opencv-python>=4.9.0
+pycocotools>=2.0.7
+
+# Scientific computing
+numpy>=1.26.0
+scipy>=1.12.0
+scikit-learn>=1.4.0
+
+# ONNX inference
+onnxruntime-gpu>=1.17.0
+
+# Utilities
+pyyaml>=6.0
+tqdm>=4.66.0
+matplotlib>=3.8.0
+pillow>=10.2.0
+
+# Development
+pytest>=7.4.0
+ruff>=0.2.0

@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handobj-pose"
+version = "1.0.0"
+description = "Hand-Object 6D Pose Estimation for AR and Robotic Grasping from RGB-D Images"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Srirama Murthy Chellu", email = "sriramamurthychellu@gmail.com"},
+]
+keywords = [
+    "hand-pose-estimation", "6d-pose-estimation", "grasp-detection",
+    "hand-object-interaction", "computer-vision", "point-cloud",
+    "depth-estimation", "cuda", "robotics", "augmented-reality",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+    "torch>=2.1.0",
+    "torchvision>=0.16.0",
+    "ultralytics>=8.1.0",
+    "mediapipe>=0.10.9",
+    "open3d>=0.18.0",
+    "opencv-python>=4.9.0",
+    "numpy>=1.26.0",
+    "scipy>=1.12.0",
+    "onnxruntime-gpu>=1.17.0",
+    "pycocotools>=2.0.7",
+    "trimesh>=4.0.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.66.0",
+    "matplotlib>=3.8.0",
+    "pillow>=10.2.0",
+    "scikit-learn>=1.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.2.0",
+    "mypy>=1.8.0",
+]
+notebook = [
+    "jupyter>=1.0.0",
+    "ipywidgets>=8.1.0",
+]
+
+[project.scripts]
+hopose-infer = "scripts.inference:main"
+hopose-eval = "scripts.evaluate:main"
+hopose-bench = "scripts.benchmark:main"
+
+[tool.setuptools.packages.find]
+include = ["src*", "scripts*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true

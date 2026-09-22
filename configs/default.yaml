@@ -1,0 +1,134 @@
+pipeline:
+  hand_detector: "mediapipe"
+  object_detector: "yolov8"
+  pose_estimator: "foundation_pose"
+  use_icp_refinement: true
+  use_tracking: true
+  use_grasp_analysis: true
+  device: "cuda:0"
+
+hand_detection:
+  mediapipe:
+    max_num_hands: 2
+    min_detection_confidence: 0.7
+    min_tracking_confidence: 0.5
+    model_complexity: 1
+
+object_detection:
+  yolov8:
+    model: "yolov8x-seg"
+    confidence: 0.5
+    iou_threshold: 0.45
+    img_size: 640
+    max_detections: 20
+
+  mask_rcnn:
+    backbone: "resnet50"
+    confidence: 0.5
+    nms_threshold: 0.3
+
+hand_pose:
+  depth_lifting:
+    neighborhood_px: 5
+    max_depth_gap: 0.05
+    smooth_sigma: 2.0
+  refine_net:
+    hidden_dim: 256
+    num_layers: 3
+    iterations: 2
+    model_path: "weights/hand_refine.pth"
+
+object_pose:
+  foundation_pose:
+    refine_iterations: 5
+    num_hypotheses: 64
+    score_threshold: 0.1
+    model_path: "weights/foundation_pose.pth"
+
+  cosypose:
+    n_coarse: 1
+    n_refine: 4
+    model_path: "weights/cosypose.pth"
+
+grasp_analysis:
+  contact_threshold: 0.015
+  grasp_types:
+    - "power"
+    - "precision"
+    - "pinch"
+    - "lateral"
+    - "tripod"
+  classifier:
+    hidden_dim: 128
+    model_path: "weights/grasp_classifier.pth"
+
+refinement:
+  icp:
+    max_iterations: 50
+    tolerance: 1.0e-6
+    max_correspondence_distance: 0.02
+    voxel_size: 0.005
+    use_cuda: true
+
+  depth:
+    min_depth: 0.1
+    max_depth: 2.0
+    depth_scale: 1000.0
+
+tracking:
+  kalman:
+    process_noise: 0.01
+    measurement_noise: 0.1
+    max_age: 10
+    min_hits: 3
+    iou_threshold: 0.3
+
+visualization:
+  hand_skeleton:
+    joint_radius: 4
+    bone_thickness: 2
+    joint_color: [0, 255, 255]
+    bone_color: [255, 255, 0]
+    fingertip_color: [0, 255, 0]
+  object_pose:
+    bbox_color: [0, 255, 0]
+    axes_length: 0.1
+    axes_thickness: 2
+  grasp:
+    contact_color: [255, 0, 128]
+    contact_radius: 6
+  show_labels: true
+  show_confidence: true
+
+evaluation:
+  hand_metrics:
+    - "mpjpe"
+    - "pa_mpjpe"
+    - "pck"
+    - "auc"
+  object_metrics:
+    - "add_s"
+    - "add"
+    - "rotation_error"
+    - "translation_error"
+  pck_thresholds: [0.02, 0.05]
+  add_threshold: 0.1
+  add_s_threshold: 0.1
+
+data:
+  dexycb:
+    root: "data/dexycb"
+    split: "s0"
+    setup: "s0"
+
+  ho3d:
+    root: "data/ho3d"
+    split: "test"
+
+camera:
+  fx: 617.343
+  fy: 617.343
+  cx: 312.42
+  cy: 241.42
+  width: 640
+  height: 480
