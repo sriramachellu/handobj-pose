@@ -8,9 +8,15 @@
  * - Rigid body transformation
  */
 
+// CuPy compiles this file with NVRTC, which provides the CUDA and math built-ins
+// but not the C standard headers.
+#ifdef __CUDACC_RTC__
+typedef unsigned char uint8_t;
+#else
 #include <cuda_runtime.h>
-#include <device_launch_parameters.h>
 #include <math.h>
+#include <stdint.h>
+#endif
 
 #define BLOCK_SIZE 256
 #define MAX_POINTS 1048576

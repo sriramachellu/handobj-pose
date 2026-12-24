@@ -117,6 +117,9 @@ RGB-D Frame
 git clone https://github.com/sriramachellu/handobj-pose.git
 cd handobj-pose
 pip install -e ".[dev]"
+
+# Optional: run the CUDA kernels (needs an NVIDIA GPU)
+pip install -e ".[dev,gpu]"
 ```
 
 ### Requirements

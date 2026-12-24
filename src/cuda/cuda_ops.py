@@ -47,6 +47,11 @@ class CUDAPointCloudOps:
             depth_source = _load_kernel("depth_processing.cu")
             self._modules["depth"] = cp.RawModule(code=depth_source)
 
+            # RawModule compiles lazily; look up a kernel from each module now so a
+            # compile error triggers the CPU fallback instead of crashing on first use.
+            self._modules["pcd"].get_function("transform_points_kernel")
+            self._modules["depth"].get_function("bilateral_filter_depth_kernel")
+
             self._kernels_loaded = True
             logger.info("CUDA kernels loaded successfully")
         except Exception as e:

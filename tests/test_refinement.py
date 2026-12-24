@@ -76,3 +76,57 @@ class TestCUDAOps:
         indices, distances = ops.find_correspondences(source, target, max_distance=0.1)
         assert indices[0] == 0
         assert indices[1] == 1
+
+
+class TestCUDAKernels:
+    """Run only where CuPy and an NVIDIA GPU are available."""
+
+    @pytest.fixture
+    def ops(self):
+        cp = pytest.importorskip("cupy")
+        try:
+            cp.cuda.runtime.getDeviceCount()
+        except cp.cuda.runtime.CUDARuntimeError:
+            pytest.skip("no CUDA device")
+        from src.cuda.cuda_ops import CUDAPointCloudOps
+        ops = CUDAPointCloudOps()
+        assert ops.is_available, "CUDA kernels failed to compile"
+        return ops
+
+    def test_all_kernels_compile(self, ops):
+        import re
+
+        from src.cuda.cuda_ops import KERNEL_DIR
+        files = {"pcd": "point_cloud_ops.cu", "depth": "depth_processing.cu"}
+        for module, filename in files.items():
+            names = re.findall(r"__global__ void (\w+)", (KERNEL_DIR / filename).read_text())
+            assert names
+            for name in names:
+                ops._modules[module].get_function(name)
+
+    def test_depth_to_pointcloud_matches_cpu(self, ops):
+        from scipy.spatial import cKDTree
+        rng = np.random.default_rng(0)
+        depth = rng.uniform(50, 2200, (48, 64)).astype(np.float32)
+        mask = (rng.random((48, 64)) > 0.3).astype(np.uint8)
+        camera_k = np.array([[500, 0, 32], [0, 500, 24], [0, 0, 1]], dtype=np.float64)
+        gpu = ops.depth_to_pointcloud(depth, camera_k, mask)
+        cpu = ops._depth_to_pointcloud_cpu(depth, camera_k, mask, 1000.0, 0.1, 2.0)
+        assert len(gpu) == len(cpu)
+        # The kernel writes points in no fixed order, so compare as sets.
+        assert cKDTree(cpu).query(gpu)[0].max() < 1e-5
+        assert cKDTree(gpu).query(cpu)[0].max() < 1e-5
+
+    def test_correspondences_match_cpu(self, ops):
+        rng = np.random.default_rng(0)
+        source, target = rng.random((300, 3)), rng.random((1000, 3))
+        gpu_idx, _ = ops.find_correspondences(source, target, 0.08)
+        cpu_idx, _ = ops._find_correspondences_cpu(source, target, 0.08)
+        np.testing.assert_array_equal(gpu_idx, cpu_idx)
+
+
+def test_kernel_compile_error_falls_back_to_cpu(monkeypatch):
+    pytest.importorskip("cupy")
+    from src.cuda import cuda_ops
+    monkeypatch.setattr(cuda_ops, "_load_kernel", lambda filename: "#error broken")
+    assert not cuda_ops.CUDAPointCloudOps().is_available
